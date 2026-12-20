@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Winter 60 Second Games — Timer &amp; Scoreboard</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Trebuchet MS",system-ui,sans-serif;background:linear-gradient(180deg,#dff2e8,#fff8ec);color:#34302a;text-align:center;padding:18px 16px 40px;min-height:100vh}
+h1{font-size:32px;margin:4px 0 2px;color:#0a6e69}
+.sub{color:#c42634;font-weight:800;letter-spacing:2px;font-size:14px}
+.how{background:#fff;border-radius:20px;max-width:520px;margin:14px auto 0;padding:14px 16px;font-weight:800;font-size:17px;line-height:1.55;box-shadow:0 8px 22px rgba(60,50,40,.10)}
+.how b{color:#c42634}
+.card{background:#fff;border-radius:26px;padding:20px 18px;margin:16px auto 0;max-width:520px;box-shadow:0 10px 28px rgba(60,50,40,.12)}
+#gameName{font-size:30px;font-weight:900;color:#c42634;margin:2px 0 8px}
+#gameHow{font-size:19px;font-weight:700;line-height:1.45}
+#gameSup{display:inline-block;margin-top:12px;background:#fff3d6;color:#8c5f0a;font-weight:800;border-radius:999px;padding:8px 18px;font-size:16px}
+#pick{margin-top:16px;background:#0a6e69;color:#fff;font-size:21px;padding:15px 32px}
+button{font:inherit;font-weight:900;border:0;border-radius:999px;cursor:pointer}
+#ring{width:min(72vw,320px);height:min(72vw,320px);margin:18px auto 6px;border-radius:50%;background:#fff;border:14px solid #0a6e69;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 14px 34px rgba(60,50,40,.18)}
+#time{font-size:112px;font-weight:900;line-height:1}
+#label{font-size:16px;font-weight:800;letter-spacing:3px;color:#c42634}
+#ring.done{border-color:#c42634}
+#ring.done #time{color:#c42634;font-size:60px}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.big{font-size:25px;padding:17px 42px;background:#c42634;color:#fff;box-shadow:0 8px 20px rgba(196,38,52,.35)}
+.ghost{font-size:20px;padding:17px 30px;background:#fff;color:#0a6e69;border:3px solid #0a6e69}
+.card h2{margin:0 0 12px;color:#0a6e69;font-size:26px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:2px dashed #eadfc8;font-size:21px;font-weight:800;text-align:left}
+.row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .sc{min-width:44px;text-align:center;font-size:26px;color:#c42634}
+.row button{width:46px;height:46px;font-size:26px;background:#fff3d6;color:#8c5f0a}
+.add{display:flex;gap:10px;margin-top:16px}
+input{flex:1;font:inherit;font-size:19px;padding:13px 16px;border-radius:999px;border:3px solid #cfe6da;outline:none;min-width:0}
+.add button{background:#dea01e;color:#5a3700;font-size:19px;padding:0 24px}
+.foot{margin-top:22px;color:#8a7a63;font-weight:700}
+</style></head><body>
+<h1>⛄ Winter 60 Second Games</h1>
+<div class="sub">TIMER &amp; SCOREBOARD</div>
+<div class="how">🎲 <b>1.</b> Tap <b>PICK A CHALLENGE</b> &nbsp;•&nbsp; 🧺 <b>2.</b> Grab the supplies<br>⏱️ <b>3.</b> Press <b>START</b> and finish in 60 seconds &nbsp;•&nbsp; 🏆 <b>4.</b> Add points below</div>
+<div class="card">
+<div id="gameName">Ready to play?</div>
+<div id="gameHow">Tap the button and a random winter challenge will appear here with instructions.</div>
+<div><span id="gameSup">32 games inside</span></div>
+<button id="pick" onclick="pick()">🎲 PICK A CHALLENGE</button>
+</div>
+<div id="ring"><div id="time">60</div><div id="label">SECONDS</div></div>
+<div class="btns">
+<button class="big" id="go" onclick="toggle()">▶ START</button>
+<button class="ghost" onclick="reset()">↺ RESET</button>
+</div>
+<div class="card"><h2>🏆 Scoreboard</h2><div id="players"></div>
+<div class="add"><input id="name" placeholder="Player name" maxlength="24"><button onclick="add()">+ Add</button></div></div>
+<div class="foot">JoyfulLaneCo • Most points wins the Winter Champion crown!</div>
+<script>
+const GAMES=[
+["Snowball Spoon Relay","Cotton balls, spoon, 2 bowls","Carry cotton-ball snowballs on a spoon to the far bowl. Most moved in 60 seconds wins!"],
+["Mitten Button Grab","Mittens, buttons, cup","Wearing mittens, pick up buttons one by one and drop them in the cup."],
+["Cocoa Cup Stack","10 paper cups","Stack all 10 cups into a pyramid, then unstack them — before time runs out!"],
+["Snowflake Straw Race","Paper snowflakes, straw","Blow your paper snowflake across the table using only a straw."],
+["Penguin Waddle Walk","Balloon or soft ball","Waddle like a penguin with a ball between your knees to the finish line and back."],
+["Scarf Wrap Relay","Scarf, chair","Wrap the scarf around the chair 3 times, then unwrap it neatly."],
+["Icicle Ring Toss","Paper rings, bottle","Toss paper rings onto the bottle. Each ring that lands scores a point."],
+["Marshmallow Tower","Marshmallows, toothpicks","Build the tallest marshmallow tower that stands for 5 seconds."],
+["Sock Snowball Toss","Rolled socks, laundry basket","Throw sock snowballs into the basket from behind the line."],
+["Candy Cane Hook","Candy canes, bowl","Hook candy canes with another candy cane and lift them into the bowl."],
+["Frozen Coin Slide","Coins, smooth table","Slide coins across the table to land inside the target circle."],
+["Reindeer Antler Toss","Headband, paper rings","One player wears antlers; teammates toss rings onto them."],
+["Gift Wrap Race","Small box, paper, tape","Wrap the box neatly — fastest tidy wrap wins."],
+["Snowman Stack Attack","3 white cups, marker","Stack 3 cups into a snowman and balance a paper hat on top."],
+["Hot Cocoa Relay","Cup of water, spoon","Move water spoon by spoon to fill the empty cup to the line."],
+["Jingle Bell Shake","Bells, cup, blindfold","Shake bells into the cup while blindfolded — guided only by cheers!"],
+["Paper Chain Sprint","Paper strips, glue stick","Make the longest paper chain you can in one minute."],
+["Ornament Balance","Plastic ornament, spoon","Balance an ornament on a spoon and walk the course without dropping it."],
+["Winter Word Hunt","Paper, pencil","Write as many winter words as you can — no repeats!"],
+["Ice Cube Transfer","Ice cubes, tongs, bowls","Move ice cubes bowl to bowl using tongs only."],
+["Carol Hum Guess","Song list (bonus kit)","Hum a winter song; teammates guess the title. Most guessed wins."],
+["Pom-Pom Blizzard","Pom-poms, straw, cup","Blow pom-poms into the cup using a straw."],
+["Card House Cabin","Playing cards","Build a card cabin with at least 2 levels that stands alone."],
+["Grand Finale Relay","Any 4 games above","Pick 4 favorite challenges and race through all 4 back to back!"],
+["Snow Globe Shake-Up","Jar, glitter, water","Shake the jar and count the snowflakes that land on the star."],
+["Gingerbread Balance","Cookie, forehead","Move a cookie from forehead to mouth — no hands!"],
+["Mitten Coin Flip","Mittens, coins","Flip coins heads-up while wearing mittens."],
+["Tinsel Threading","Tinsel, paper plate","Thread tinsel through every hole in the plate."],
+["Cocoa Marshmallow Catch","Marshmallows, cup","Catch tossed marshmallows in your cup."],
+["Snowy Simon Says","None","Follow winter commands — only when Simon says!"],
+["Paper Snowball Fight","Scrap paper, basket","Crumple and toss paper snowballs into the basket."],
+["Champion's Choice","Any game","The current leader picks the final challenge. Winner takes the crown!"]];
+let last=-1;
+function pick(){let i;do{i=Math.floor(Math.random()*GAMES.length)}while(i===last);last=i;
+ document.getElementById('gameName').textContent=(i+1)+'. '+GAMES[i][0];
+ document.getElementById('gameHow').textContent=GAMES[i][2];
+ document.getElementById('gameSup').textContent='🧺 Supplies: '+GAMES[i][1];
+ document.getElementById('pick').textContent='🎲 PICK ANOTHER';reset()}
+let t=60,timer=null,running=false;
+const el=document.getElementById('time'),ring=document.getElementById('ring'),go=document.getElementById('go'),label=document.getElementById('label');
+function show(){el.textContent=t;label.textContent=t===1?'SECOND':'SECONDS';ring.style.borderColor=t<=5?'#c42634':'#0a6e69'}
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();[0,220,440].forEach((d,i)=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=i===2?1180:880;g.gain.value=.18;o.start(c.currentTime+d/1000);o.stop(c.currentTime+d/1000+.18)})}catch(e){}}
+function toggle(){if(running){clearInterval(timer);running=false;go.textContent='▶ RESUME';return}
+ if(t<=0){t=60;ring.classList.remove('done')} running=true;go.textContent='⏸ PAUSE';show();
+ timer=setInterval(()=>{t--;if(t<=0){t=0;clearInterval(timer);running=false;ring.classList.add('done');el.textContent='TIME!';label.textContent='';go.textContent='▶ AGAIN';beep();try{navigator.vibrate([250,120,250])}catch(e){}return}show()},1000)}
+function reset(){clearInterval(timer);running=false;t=60;ring.classList.remove('done');go.textContent='▶ START';show()}
+let players=[];try{players=JSON.parse(localStorage.getItem('w60players')||'[]')}catch(e){}
+function save(){try{localStorage.setItem('w60players',JSON.stringify(players))}catch(e){}}
+function render(){const box=document.getElementById('players');box.innerHTML=players.length?'':'<div style="text-align:center;color:#8a7a63;font-weight:700">Add players below, then tap + for every point.</div>';
+ players.forEach(p=>{const r=document.createElement('div');r.className='row';
+ r.innerHTML='<span class="nm"></span><button aria-label="minus">−</button><span class="sc"></span><button aria-label="plus">+</button>';
+ r.querySelector('.nm').textContent=p.name;r.querySelector('.sc').textContent=p.score;
+ const b=r.querySelectorAll('button');b[0].onclick=()=>{p.score=Math.max(0,p.score-1);save();render()};b[1].onclick=()=>{p.score++;save();render()};
+ box.appendChild(r)})}
+function add(){const i=document.getElementById('name'),v=i.value.trim();if(!v)return;players.push({name:v,score:0});i.value='';save();render()}
+document.getElementById('name').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+show();render();
+</script></body></html>
